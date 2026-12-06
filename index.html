@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🌸 AYSHA USA • Painel</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fontes Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            bgDark: '#0F0C14',
+            sidebarBg: '#171320',
+            cardBg: '#1F1A2B',
+            cardHover: '#292238',
+            accentPink: '#FF5EB8',
+            accentHover: '#FF2E9F',
+            accentPurple: '#A855F7',
+            textMain: '#FAF5FF',
+            textMuted: '#A799B8',
+            onlineGreen: '#43B581'
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-5px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0F0C14;
+      color: #FAF5FF;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F0C14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E263D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF5EB8;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 94, 184, 0.16) 0%, rgba(168, 85, 247, 0.08) 45%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    .aesthetic-card {
+      position: relative;
+      background: rgba(31, 26, 43, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid #2E263D;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .aesthetic-card:hover {
+      transform: translateY(-3px);
+      border-color: #FF5EB8;
+      background: rgba(41, 34, 56, 0.96);
+      box-shadow: 0 12px 30px -6px rgba(255, 94, 184, 0.28), 0 0 16px rgba(168, 85, 247, 0.22);
+    }
+
+    .hd-avatar {
+      image-rendering: high-quality;
+      image-rendering: -webkit-optimize-contrast;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    #avatar-wrapper {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-accentPink selection:text-white">
+
+  <!-- Input oculto para trocar foto via duplo clique/toque na foto rosa ou Ctrl + E -->
+  <input id="avatar-upload" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+
+  <!-- Canvas de Partículas Animadas -->
+  <canvas id="particles-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Aura luminosa que acompanha o mouse -->
+  <div id="cursor-glow" class="hidden md:block"></div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Container Principal -->
+  <div class="relative z-10 max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 flex flex-col lg:flex-row gap-4 sm:gap-5 min-h-screen">
+
+    <!-- BARRA LATERAL -->
+    <aside class="w-full lg:w-72 bg-sidebarBg/90 backdrop-blur-xl border border-[#2E263D] rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between shrink-0 shadow-2xl">
+      <div>
+        <!-- Logo AYSHA USA -->
+        <div class="flex items-center justify-between lg:justify-start gap-3 pb-4 sm:pb-5 border-b border-[#2E263D]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-accentPurple to-accentPink flex items-center justify-center text-xl shadow-lg shadow-accentPink/30 animate-float">
+              🌸
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-accentPink via-[#FF99D6] to-accentPurple">
+                AYSHA USA
+              </h1>
+              <p class="text-[11px] text-textMuted font-medium">Database • VIP Access</p>
+            </div>
+          </div>
+          <button id="mobile-menu-btn" type="button" aria-label="Abrir menu" class="lg:hidden p-2.5 rounded-xl bg-cardBg text-accentPink hover:bg-cardHover active:scale-95 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Menu de Navegação -->
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-2 mt-4 sm:mt-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-textMuted px-3 mb-1">Consultas &amp; Módulos</p>
+
+          <button data-tab="geral" class="nav-btn active group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-accentPink to-accentPurple text-white shadow-lg shadow-accentPink/25 transition-all duration-200">
+            <span class="text-base">👤</span>
+            <span>Consulta Geral</span>
+            <span class="ml-auto w-2 h-2 rounded-full bg-white animate-ping"></span>
+          </button>
+
+          <button data-tab="telefones" class="nav-btn group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-textMuted hover:text-white hover:bg-cardHover transition-all duration-200">
+            <span class="text-base group-hover:scale-125 transition-transform">📱</span>
+            <span>Telefones &amp; DDDs</span>
+          </button>
+
+          <button data-tab="veiculos" class="nav-btn group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-textMuted hover:text-white hover:bg-cardHover transition-all duration-200">
+            <span class="text-base group-hover:scale-125 transition-transform">🚘</span>
+            <span>Veículos &amp; Endereço</span>
+          </button>
+
+          <button data-tab="historico" class="nav-btn group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-textMuted hover:text-white hover:bg-cardHover transition-all duration-200">
+            <span class="text-base group-hover:scale-125 transition-transform">🕒</span>
+            <span>Histórico Recente</span>
+          </button>
+
+          <button onclick="openEditModal()" class="group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-textMuted hover:text-accentPink hover:bg-cardHover transition-all duration-200 mt-2 border border-dashed border-[#382F4A]">
+            <span class="text-base group-hover:rotate-45 transition-transform">⚙️</span>
+            <span>Editar Informações</span>
+          </button>
+
+          <!-- Botão Mobile de Download dentro do menu expansível -->
+          <button onclick="downloadHtmlFile()" class="lg:hidden w-full mt-2 py-3 px-4 rounded-2xl bg-cardBg hover:bg-cardHover border border-accentPink/40 text-textMain text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4 text-accentPink"></i>
+            <span>Baixar Painel (.HTML)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Rodapé Sidebar (Desktop) -->
+      <div class="hidden lg:flex mt-6 lg:mt-0 flex-col gap-3">
+        <button onclick="downloadHtmlFile()" class="w-full py-3 px-4 rounded-2xl bg-cardBg hover:bg-cardHover border border-accentPink/40 hover:border-accentPink text-textMain text-xs font-bold flex items-center justify-center gap-2 transition-all duration-200 shadow-md hover:shadow-accentPink/20 group">
+          <i data-lucide="download" class="w-4 h-4 text-accentPink group-hover:translate-y-0.5 transition-transform"></i>
+          <span>Baixar Painel (.HTML)</span>
+        </button>
+
+        <div class="bg-cardBg/90 border border-[#2E263D] rounded-2xl p-3 flex items-center gap-3">
+          <div class="relative">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-accentPurple to-accentPink flex items-center justify-center font-bold text-sm text-white">
+              AU
+            </div>
+            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-onlineGreen border-2 border-cardBg"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-textMain truncate">AYSHA USA • Ativo</p>
+            <p class="text-[11px] text-accentPink font-medium truncate">Servidor: US-East • 9ms</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-bold rounded-lg bg-accentPink/15 text-accentPink border border-accentPink/30">
+            VIP
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 flex flex-col gap-4 sm:gap-5">
+
+      <!-- BARRA DE PESQUISA -->
+      <div class="bg-sidebarBg/90 backdrop-blur-xl border border-[#2E263D] rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-xl">
+        <form onsubmit="handleSearchSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-accentPink absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Pesquisar nome, CPF, telefone ou placa..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none focus:ring-2 focus:ring-accentPink/20 text-sm text-textMain placeholder:text-textMuted transition-all" />
+          </div>
+          <button id="btn-search" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-accentPink to-accentPurple hover:from-accentHover hover:to-accentPurple text-white font-bold text-sm shadow-lg shadow-accentPink/30 hover:shadow-accentPink/50 active:scale-95 transition-all flex items-center justify-center gap-2 shrink-0">
+            <span>✨ Pesquisar Dados</span>
+          </button>
+        </form>
+
+        <!-- Barra de Progresso -->
+        <div id="progress-wrapper" class="hidden mt-3">
+          <div class="flex justify-between text-[11px] text-accentPink font-semibold mb-1">
+            <span id="progress-status">Consultando base de dados AYSHA USA...</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="w-full h-2 bg-cardBg rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-accentPink via-[#FF99D6] to-accentPurple rounded-full transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD DE PERFIL (FOTO ROSA COM DUPLO CLIQUE / TOQUE PARA ADICIONAR FOTO) -->
+      <section class="bg-sidebarBg/90 backdrop-blur-xl border border-[#382F4A] rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl animate-enter relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-accentPink/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-accentPurple/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+
+          <!-- Foto Redonda HD + Nome & Badges -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
+            <!-- Avatar Circular Rosa: clique 2x para trocar foto -->
+            <div class="flex flex-col items-center shrink-0">
+              <div id="avatar-wrapper" title="Toque 2x para adicionar/trocar a foto" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-accentPink via-[#FF99D6] to-accentPurple shadow-xl shadow-accentPink/30 cursor-pointer group active:scale-95 transition-transform">
+                <img id="profile-avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23FF5EB8'/><stop offset='100%' stop-color='%23A855F7'/></linearGradient></defs><rect width='512' height='512' fill='url(%23g)'/><circle cx='256' cy='196' r='86' fill='%23FAF5FF' opacity='0.95'/><path d='M104 448c0-84 68-144 152-144s152 60 152 144' fill='%23FAF5FF' opacity='0.95'/></svg>" alt="Foto de Perfil" class="w-full h-full rounded-full hd-avatar bg-cardBg transition-transform duration-300 group-hover:scale-[1.03]" />
+                <!-- Status Verde Online -->
+                <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-onlineGreen border-4 border-sidebarBg shadow-md pointer-events-none" title="Ativo"></span>
+              </div>
+              <span class="mt-2 text-[10px] font-semibold text-textMuted/90 bg-cardBg/80 px-2.5 py-0.5 rounded-full border border-[#382F4A]">
+                Toque 2x na foto para trocar
+              </span>
+            </div>
+
+            <!-- Nome, CPF/ID e Badges -->
+            <div class="min-w-0">
+              <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                <h2 id="display-name" class="font-display font-extrabold text-xl sm:text-3xl text-textMain tracking-tight break-words">
+                  Larissa Almeida Vasconcelos
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-lg bg-accentPink/20 border border-accentPink/40 text-accentPink text-[11px] font-bold">
+                  VERIFICADA
+                </span>
+              </div>
+
+              <p id="display-tag" class="text-xs sm:text-sm font-semibold text-accentPink mt-1">
+                CPF: 482.910.334-19 • RG: 39.482.110-4
+              </p>
+
+              <!-- Badges Decorativas -->
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 mt-3">
+                <span class="px-2.5 sm:px-3 py-1 rounded-xl bg-cardBg border border-[#382F4A] text-[11px] sm:text-xs font-bold text-[#FF5EB8] flex items-center gap-1.5">
+                  💎 Nitro Boost
+                </span>
+                <span class="px-2.5 sm:px-3 py-1 rounded-xl bg-cardBg border border-[#382F4A] text-[11px] sm:text-xs font-bold text-[#C084FC] flex items-center gap-1.5">
+                  🌸 Registro Ativo
+                </span>
+                <span id="display-score-badge" class="px-2.5 sm:px-3 py-1 rounded-xl bg-cardBg border border-[#382F4A] text-[11px] sm:text-xs font-bold text-[#FF99D6] flex items-center gap-1.5">
+                  ✨ Score 942/1000
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão Editar -->
+          <div class="flex justify-center sm:justify-end">
+            <button onclick="openEditModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-2xl bg-cardBg hover:bg-cardHover border border-accentPink/40 hover:border-accentPink text-textMain text-xs font-bold flex items-center gap-2 transition-all shadow-md hover:shadow-accentPink/20 active:scale-95">
+              <span>✏️</span>
+              <span>Editar Dados</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRID DE INFORMAÇÕES DETALHADAS -->
+      <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE EDIÇÃO MANUAL -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-sidebarBg border border-accentPink/40 rounded-2xl sm:rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl shadow-accentPink/20 animate-enter">
+      <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-[#2E263D]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">✏️</span>
+          <h3 class="font-display font-bold text-base sm:text-lg text-textMain">Editar Registro</h3>
+        </div>
+        <button onclick="closeEditModal()" class="p-2 rounded-xl bg-cardBg hover:bg-cardHover text-textMuted hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="edit-form" onsubmit="saveEditedData(event)" class="mt-4 flex flex-col gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">Nome Completo</label>
+            <input id="edit-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">CPF &amp; RG</label>
+            <input id="edit-tag" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">🎂 Nascimento &amp; Signo</label>
+            <input id="edit-birth" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">👩 Nome da Mãe</label>
+            <input id="edit-mother" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">🚘 Placa &amp; Veículo</label>
+            <input id="edit-vehicle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-textMuted mb-1">📧 E-mail Principal</label>
+            <input id="edit-email" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-textMuted mb-1">📍 Endereço Completo</label>
+          <input id="edit-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-textMuted mb-1">📱 Telefones (separados por vírgula)</label>
+          <textarea id="edit-phones" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-cardBg border border-[#382F4A] focus:border-accentPink focus:outline-none text-sm text-textMain"></textarea>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 mt-3 pt-3 border-t border-[#2E263B]">
+          <button type="button" onclick="closeEditModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover text-textMuted text-xs font-bold transition">
+            Cancelar
+          </button>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-accentPink to-accentPurple hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-accentPink/30 transition">
+            💾 Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script>
+    lucide.createIcons();
+
+    function triggerAvatarPicker() {
+      const input = document.getElementById('avatar-upload');
+      if (input) input.click();
+    }
+
+    // Duplo clique no desktop + duplo toque rápido no celular na foto rosa
+    const avatarWrapper = document.getElementById('avatar-wrapper');
+    let lastTapTime = 0;
+
+    avatarWrapper.addEventListener('dblclick', function(e) {
+      e.preventDefault();
+      triggerAvatarPicker();
+    });
+
+    avatarWrapper.addEventListener('touchend', function(e) {
+      const currentTime = Date.now();
+      const tapLength = currentTime - lastTapTime;
+      if (tapLength < 350 && tapLength > 0) {
+        e.preventDefault();
+        triggerAvatarPicker();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = currentTime;
+      }
+    });
+
+    // Atalho Ctrl + E no computador
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        triggerAvatarPicker();
+      }
+    });
+
+    // Carrega foto salva anteriormente no celular/navegador
+    try {
+      const savedAvatar = localStorage.getItem('aysha_usa_avatar');
+      if (savedAvatar) {
+        document.getElementById('profile-avatar').src = savedAvatar;
+      }
+    } catch (e) {}
+
+    const FIRST_NAMES = [
+      "Larissa", "Laura", "Lavínia", "Laysa", "Letícia", "Lívia", "Lorena", "Luana", "Luiza", "Luna",
+      "Mariana", "Marina", "Manuela", "Melissa", "Mirella", "Camila", "Carolina", "Clara", "Cecília",
+      "Isabella", "Isadora", "Helena", "Heloísa", "Gabriela", "Giovanna", "Beatriz", "Bianca", "Brenda",
+      "Amanda", "Alice", "Alana", "Ana Clara", "Sophia", "Stella", "Sarah", "Rafaela", "Rebeca",
+      "Valentina", "Vitória", "Yasmin", "Yasmim", "Natalia", "Nicole", "Fernanda", "Flávia", "Eduarda",
+      "Emanuelle", "Esther", "Daniela", "Débora", "Júlia", "Juliana", "Kamilly", "Kaylane", "Thais", "Tatiane",
+      "Gabriel", "Lucas", "Mateus", "Pedro", "Rafael", "Bruno", "Felipe", "Gustavo", "Henrique", "Leonardo"
+    ];
+
+    const MIDDLE_NAMES = [
+      "Almeida", "Andrade", "Barbosa", "Barros", "Batista", "Borges", "Campos", "Cardoso", "Carvalho",
+      "Castro", "Cavalcanti", "Costa", "Dias", "Duarte", "Ferreira", "Freitas", "Gomes", "Gonçalves",
+      "Lima", "Lopes", "Machado", "Martins", "Medeiros", "Mendes", "Monteiro", "Moraes", "Moreira",
+      "Nascimento", "Nogueira", "Oliveira", "Pereira", "Ramos", "Reis", "Ribeiro", "Rocha", "Rodrigues",
+      "Santana", "Santos", "Silva", "Soares", "Souza", "Teixeira", "Vasconcelos", "Vieira"
+    ];
+
+    const VEHICLES = [
+      "Honda Civic Touring • Preto", "Jeep Compass Limited • Branco", "Hyundai HB20S • Prata",
+      "Toyota Corolla Altis • Cinza", "Volkswagen Nivus Highline • Azul", "Chevrolet Onix Premier • Vermelho",
+      "BMW 320i M Sport • Branco", "Audi A3 Sedan • Preto", "Fiat Fastback Impetus • Cinza",
+      "Nissan Kicks Exclusive • Prata", "Renault Duster Iconic • Branco"
+    ];
+
+    const STREETS = [
+      "Av. Paulista, 1480 - Bela Vista, São Paulo/SP • CEP 01310-100",
+      "Rua das Acácias, 412 - Jardim Botânico, Curitiba/PR • CEP 80210-120",
+      "Av. Atlântica, 2890 - Copacabana, Rio de Janeiro/RJ • CEP 22070-000",
+      "Rua Sergipe, 915 - Savassi, Belo Horizonte/MG • CEP 30130-171",
+      "Av. Beira Mar, 3120 - Meireles, Fortaleza/CE • CEP 60165-121",
+      "Rua Padre Chagas, 240 - Moinhos de Vento, Porto Alegre/RS • CEP 90570-080",
+      "Av. Carlos Gomes, 1120 - Centro, Porto Velho/RO • CEP 76801-098",
+      "Alameda Ricardo Paranhos, 650 - Setor Marista, Goiânia/GO • CEP 74175-020"
+    ];
+
+    const DDDS = ["11", "21", "31", "41", "48", "51", "61", "62", "69", "71", "81", "85", "92"];
+    const CARRIERS = ["Vivo", "Claro", "TIM", "Oi"];
+    const ZODIACS = ["Áries ♈", "Touro ♉", "Gêmeos ♊", "Câncer ♋", "Leão ♌", "Virgem ♍", "Libra ♎", "Escorpião ♏", "Sagitário ♐", "Capricórnio ♑", "Aquário ♒", "Peixes ♓"];
+
+    let profileState = {
+      name: "Larissa Almeida Vasconcelos",
+      cpf: "482.910.334-19",
+      rg: "39.482.110-4",
+      birth: "14/08/2003 (23 anos) • Leão ♌",
+      mother: "Helena Cristina Almeida Vasconcelos",
+      vehicle: "Honda Civic Touring • Preto",
+      plate: "BRA4E19",
+      address: "Av. Paulista, 1480 - Bela Vista, São Paulo/SP • CEP 01310-100",
+      email: "larissa.vasconcelos@gmail.com",
+      secondaryEmail: "lari.almeida03@icloud.com",
+      pix: "482.910.334-19 • Nubank Pagamentos S.A.",
+      score: "Score 942/1000",
+      phones: [
+        { number: "(11) 99842-1104", ddd: "SP", carrier: "Vivo" },
+        { number: "(21) 98711-4092", ddd: "RJ", carrier: "Claro" },
+        { number: "(41) 99103-7741", ddd: "PR", carrier: "TIM" },
+        { number: "(31) 98455-2219", ddd: "MG", carrier: "Vivo" },
+        { number: "(69) 99284-5510", ddd: "RO", carrier: "Claro" },
+        { number: "(85) 98812-3094", ddd: "CE", carrier: "TIM" }
+      ]
+    };
+
+    let searchHistory = [{ ...profileState }];
+    let currentTab = 'geral';
+
+    function generateCPF() {
+      const r = () => Math.floor(Math.random() * 9);
+      const n = Array.from({ length: 9 }, r);
+      let d1 = n.reduce((acc, val, idx) => acc + val * (10 - idx), 0) % 11;
+      d1 = d1 < 2 ? 0 : 11 - d1;
+      let d2 = ([...n, d1].reduce((acc, val, idx) => acc + val * (11 - idx), 0)) % 11;
+      d2 = d2 < 2 ? 0 : 11 - d2;
+      return `${n[0]}${n[1]}${n[2]}.${n[3]}${n[4]}${n[5]}.${n[6]}${n[7]}${n[8]}-${d1}${d2}`;
+    }
+
+    function generateMercosulPlate() {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const L = () => letters[Math.floor(Math.random() * letters.length)];
+      const N = () => Math.floor(Math.random() * 10);
+      return `${L()}${L()}${L()}${N()}${L()}${N()}${N()}`;
+    }
+
+    function generateMultiPhones() {
+      const count = Math.floor(Math.random() * 5) + 4;
+      const shuffledDDDs = [...DDDS].sort(() => Math.random() - 0.5).slice(0, count);
+      const dddStates = {
+        "11": "SP", "21": "RJ", "31": "MG", "41": "PR", "48": "SC",
+        "51": "RS", "61": "DF", "62": "GO", "69": "RO", "71": "BA",
+        "81": "PE", "85": "CE", "92": "AM"
+      };
+
+      return shuffledDDDs.map(ddd => {
+        const p1 = Math.floor(8000 + Math.random() * 1999);
+        const p2 = Math.floor(1000 + Math.random() * 8999);
+        const carrier = CARRIERS[Math.floor(Math.random() * CARRIERS.length)];
+        return {
+          number: `(${ddd}) 9${p1}-${p2}`,
+          ddd: dddStates[ddd] || "BR",
+          carrier
+        };
+      });
+    }
+
+    function buildMatchingName(query) {
+      const clean = query.trim();
+      const mid1 = MIDDLE_NAMES[Math.floor(Math.random() * MIDDLE_NAMES.length)];
+      let mid2 = MIDDLE_NAMES[Math.floor(Math.random() * MIDDLE_NAMES.length)];
+      while (mid2 === mid1) mid2 = MIDDLE_NAMES[Math.floor(Math.random() * MIDDLE_NAMES.length)];
+
+      if (!clean) {
+        const first = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+        return `${first} ${mid1} ${mid2}`;
+      }
+
+      const words = clean.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+      if (words.length >= 2) {
+        return `${words.join(" ")} ${mid2}`;
+      }
+
+      const lowerQuery = clean.toLowerCase();
+      const matches = FIRST_NAMES.filter(n => n.toLowerCase().startsWith(lowerQuery));
+      if (matches.length > 0) {
+        const chosenFirst = matches[Math.floor(Math.random() * matches.length)];
+        return `${chosenFirst} ${mid1} ${mid2}`;
+      }
+
+      const customFirst = clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+      return `${customFirst} ${mid1} ${mid2}`;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+
+      if (currentTab === 'historico') {
+        grid.innerHTML = searchHistory.map((item, idx) => `
+          <div onclick="restoreFromHistory(${idx})" class="cursor-pointer aesthetic-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group animate-enter" style="animation-delay: ${idx * 45}ms">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-accentPink flex items-center gap-1.5">
+                <span>🕒</span>
+                <span>Registro #${searchHistory.length - idx}</span>
+              </p>
+              <p class="text-base font-bold text-textMain mt-1 truncate">${item.name}</p>
+              <p class="text-xs text-textMuted mt-0.5 truncate">CPF: ${item.cpf} • Placa: ${item.plate}</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-cardHover text-accentPink text-xs font-bold group-hover:bg-accentPink group-hover:text-white transition shrink-0">
+              Abrir
+            </span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      let items = [];
+
+      if (currentTab === 'geral') {
+        items = [
+          { icon: '🪪', title: 'CPF & RG', value: `${profileState.cpf}  •  RG ${profileState.rg}` },
+          { icon: '🎂', title: 'Nascimento & Signo', value: profileState.birth },
+          { icon: '👩', title: 'Filiação (Mãe)', value: profileState.mother },
+          { icon: '🚘', title: 'Veículo & Placa Mercosul', value: `${profileState.plate}  •  ${profileState.vehicle}` },
+          { icon: '📍', title: 'Endereço Residencial', value: profileState.address },
+          { icon: '📧', title: 'E-mails Vinculados', value: `${profileState.email}  •  ${profileState.secondaryEmail}` },
+          { icon: '💳', title: 'Chave PIX / Banco', value: profileState.pix }
+        ];
+      } else if (currentTab === 'telefones') {
+        items = [
+          { icon: '🪪', title: 'Titular da Linha', value: `${profileState.name} (${profileState.cpf})` },
+          { icon: '📧', title: 'E-mail de Contato', value: profileState.email }
+        ];
+      } else if (currentTab === 'veiculos') {
+        items = [
+          { icon: '🚘', title: 'Placa Mercosul', value: profileState.plate },
+          { icon: '🏎️', title: 'Modelo / Cor', value: profileState.vehicle },
+          { icon: '📍', title: 'Endereço de Registro', value: profileState.address },
+          { icon: '💳', title: 'Situação & Financeiro', value: profileState.pix }
+        ];
+      }
+
+      let html = items.map((item, idx) => `
+        <div class="aesthetic-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 group animate-enter" style="animation-delay: ${idx * 45}ms">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-textMuted group-hover:text-accentPink transition-colors flex items-center gap-1.5">
+              <span>${item.icon}</span>
+              <span>${item.title}</span>
+            </p>
+            <p class="text-sm sm:text-base font-bold text-textMain mt-1.5 break-words">
+              ${item.value}
+            </p>
+          </div>
+          <button
+            onclick="copyText('${item.value.replace(/'/g, "\'")}')"
+            title="Copiar"
+            class="p-2.5 rounded-xl bg-sidebarBg/80 hover:bg-accentPink active:scale-90 text-textMuted hover:text-white border border-[#382F4A] hover:border-accentPink transition-all shrink-0"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      if (currentTab === 'geral' || currentTab === 'telefones') {
+        const phonesBadges = profileState.phones.map(p => `
+          <div onclick="copyText('${p.number}')" class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-sidebarBg/90 hover:bg-accentPink/20 active:scale-95 border border-[#382F4A] hover:border-accentPink transition-all flex items-center justify-between gap-3 group/phone">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded-md bg-accentPurple/20 text-accentPurple text-[10px] font-extrabold">${p.ddd}</span>
+              <span class="text-xs sm:text-sm font-bold text-textMain truncate">${p.number}</span>
+            </div>
+            <span class="text-[10px] font-semibold text-textMuted group-hover/phone:text-accentPink shrink-0">${p.carrier}</span>
+          </div>
+        `).join('');
+
+        html += `
+          <div class="md:col-span-2 aesthetic-card rounded-2xl p-4 sm:p-5 animate-enter" style="animation-delay: 260ms">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <p class="text-xs font-bold text-accentPink flex items-center gap-1.5">
+                <span>📱</span>
+                <span>Telefones Vinculados (${profileState.phones.length} linhas)</span>
+              </p>
+              <button
+                onclick="copyText('${profileState.phones.map(p => p.number).join(', ')}')"
+                class="px-3 py-1.5 rounded-xl bg-sidebarBg hover:bg-accentPink active:scale-95 text-textMuted hover:text-white text-[11px] font-bold border border-[#382F4A] transition shrink-0"
+              >
+                Copiar Todos
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${phonesBadges}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function updateProfileHeader() {
+      document.getElementById('display-name').textContent = profileState.name;
+      document.getElementById('display-tag').textContent = `CPF: ${profileState.cpf} • RG: ${profileState.rg}`;
+      document.getElementById('display-score-badge').textContent = `✨ ${profileState.score}`;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.className = 'nav-btn group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-medium text-textMuted hover:text-white hover:bg-cardHover transition-all duration-200';
+          const ping = b.querySelector('.animate-ping');
+          if (ping) ping.remove();
+        });
+
+        btn.className = 'nav-btn active group flex items-center gap-3 w-full px-4 py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-accentPink to-accentPurple text-white shadow-lg shadow-accentPink/25 transition-all duration-200';
+        btn.insertAdjacentHTML('beforeend', '<span class="ml-auto w-2 h-2 rounded-full bg-white animate-ping"></span>');
+
+        currentTab = btn.getAttribute('data-tab');
+        renderCards();
+
+        // Fecha o menu no celular após escolher a aba
+        if (window.innerWidth < 1024) {
+          const nav = document.getElementById('sidebar-nav');
+          nav.classList.add('hidden');
+          nav.classList.remove('flex');
+        }
+      });
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const nav = document.getElementById('sidebar-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    });
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 512;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          document.getElementById('profile-avatar').src = dataUrl;
+          try {
+            localStorage.setItem('aysha_usa_avatar', dataUrl);
+          } catch (err) {}
+          showToast('📷 Foto de perfil atualizada!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    let isSearching = false;
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      if (isSearching) return;
+      isSearching = true;
+
+      const btn = document.getElementById('btn-search');
+      const wrapper = document.getElementById('progress-wrapper');
+      const bar = document.getElementById('progress-bar');
+      const percent = document.getElementById('progress-percent');
+      const status = document.getElementById('progress-status');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      wrapper.classList.remove('hidden');
+
+      let progress = 0;
+      const steps = [
+        "Consultando base de dados AYSHA USA...",
+        "Cruzando registros de CPF e veículos...",
+        "Localizando linhas telefônicas e DDDs...",
+        "Finalizando relatório completo..."
+      ];
+
+      const interval = setInterval(() => {
+        progress += 5;
+        bar.style.width = `${progress}%`;
+        percent.textContent = `${progress}%`;
+        status.textContent = steps[Math.min(Math.floor(progress / 26), steps.length - 1)];
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            wrapper.classList.add('hidden');
+            bar.style.width = '0%';
+            btn.disabled = false;
+            btn.classList.remove('opacity-70');
+            isSearching = false;
+            generateNewPerson();
+          }, 220);
+        }
+      }, 30);
+    }
+
+    function generateNewPerson() {
+      const query = document.getElementById('search-input').value;
+      const fullName = buildMatchingName(query);
+      const parts = fullName.split(" ");
+      const surname1 = parts[1] || "Silva";
+      const surname2 = parts[2] || "Santos";
+
+      const motherFirst = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+      const day = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+      const month = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
+      const year = Math.floor(1988 + Math.random() * 18);
+      const age = 2026 - year;
+      const zodiac = ZODIACS[parseInt(month, 10) - 1];
+
+      const cpf = generateCPF();
+      const rg = `${Math.floor(10 + Math.random() * 89)}.${Math.floor(100 + Math.random() * 899)}.${Math.floor(100 + Math.random() * 899)}-${Math.floor(1 + Math.random() * 9)}`;
+      const plate = generateMercosulPlate();
+      const vehicle = VEHICLES[Math.floor(Math.random() * VEHICLES.length)];
+      const address = STREETS[Math.floor(Math.random() * STREETS.length)];
+      const cleanEmailUser = `${parts[0]}.${surname1}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z.]/g, "");
+
+      profileState = {
+        name: fullName,
+        cpf,
+        rg,
+        birth: `${day}/${month}/${year} (${age} anos) • ${zodiac}`,
+        mother: `${motherFirst} ${surname1} ${surname2}`,
+        vehicle,
+        plate,
+        address,
+        email: `${cleanEmailUser}@gmail.com`,
+        secondaryEmail: `${cleanEmailUser}${String(year).slice(2)}@icloud.com`,
+        pix: `${cpf} • Nubank Pagamentos S.A.`,
+        score: `Score ${Math.floor(780 + Math.random() * 215)}/1000`,
+        phones: generateMultiPhones()
+      };
+
+      searchHistory.unshift({ ...profileState });
+      if (searchHistory.length > 10) searchHistory.pop();
+
+      updateProfileHeader();
+      renderCards();
+      showToast(`✨ Registro localizado: ${fullName}`);
+    }
+
+    function restoreFromHistory(idx) {
+      profileState = { ...searchHistory[idx] };
+      currentTab = 'geral';
+      document.querySelectorAll('.nav-btn').forEach((b, i) => {
+        if (i === 0) b.click();
+      });
+      updateProfileHeader();
+      renderCards();
+    }
+
+    function openEditModal() {
+      document.getElementById('edit-name').value = profileState.name;
+      document.getElementById('edit-tag').value = `${profileState.cpf} | ${profileState.rg}`;
+      document.getElementById('edit-birth').value = profileState.birth;
+      document.getElementById('edit-mother').value = profileState.mother;
+      document.getElementById('edit-vehicle').value = `${profileState.plate} • ${profileState.vehicle}`;
+      document.getElementById('edit-email').value = profileState.email;
+      document.getElementById('edit-address').value = profileState.address;
+      document.getElementById('edit-phones').value = profileState.phones.map(p => p.number).join(', ');
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedData(e) {
+      e.preventDefault();
+      profileState.name = document.getElementById('edit-name').value;
+      const docParts = document.getElementById('edit-tag').value.split('|');
+      profileState.cpf = (docParts[0] || profileState.cpf).trim();
+      profileState.rg = (docParts[1] || profileState.rg).trim();
+      profileState.birth = document.getElementById('edit-birth').value;
+      profileState.mother = document.getElementById('edit-mother').value;
+
+      const vehParts = document.getElementById('edit-vehicle').value.split('•');
+      profileState.plate = (vehParts[0] || profileState.plate).trim();
+      profileState.vehicle = (vehParts.slice(1).join('•') || profileState.vehicle).trim();
+
+      profileState.email = document.getElementById('edit-email').value;
+      profileState.address = document.getElementById('edit-address').value;
+
+      const rawPhones = document.getElementById('edit-phones').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (rawPhones.length > 0) {
+        profileState.phones = rawPhones.map((num, i) => ({
+          number: num,
+          ddd: "BR",
+          carrier: CARRIERS[i % CARRIERS.length]
+        }));
+      }
+
+      updateProfileHeader();
+      renderCards();
+      closeEditModal();
+      showToast('💾 Informações atualizadas!');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📋 Copiado: ' + text);
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Copiado: ' + text);
+      } catch (err) {
+        showToast('⚠️ Erro ao copiar');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function downloadHtmlFile() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aysha_usa_painel.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️ aysha_usa_painel.html baixado!');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-2xl bg-sidebarBg/95 border border-accentPink text-textMain text-xs font-bold shadow-xl shadow-accentPink/20 backdrop-blur-md animate-enter flex items-center gap-2';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    const cursorGlow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', (e) => {
+      cursorGlow.style.left = `${e.clientX}px`;
+      cursorGlow.style.top = `${e.clientY}px`;
+    });
+
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#FF5EB8', '#A855F7', '#FF99D6', '#C084FC'];
+    for (let i = 0; i < 36; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1.2,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -Math.random() * 0.65 - 0.15,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        if (p.x < -10) p.x = canvas.width + 10;
+        if (p.x > canvas.width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.onload = function() {
+      renderCards();
+      animateParticles();
+    };
+  </script>
+</body>
+</html>
